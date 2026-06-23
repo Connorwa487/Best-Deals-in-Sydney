@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Best Deals in Sydney</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #f7f5f2;
+      --white: #ffffff;
+      --black: #161514;
+      --mid: #6b6560;
+      --pale: #ede9e3;
+      --accent: #c8a96e;
+      --night: #1e1a2e;
+      --night-accent: #9b8dc0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--black);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 64px 32px 48px;
+      text-align: center;
+    }
+    header::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--accent);
+      margin: 28px auto 0;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--mid);
+      font-weight: 400;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(46px, 7vw, 80px);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      color: var(--black);
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .subtitle {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--mid);
+      letter-spacing: 0.5px;
+      font-weight: 300;
+    }
+
+    /* ── SECTION TABS ── */
+    .section-tabs {
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid var(--pale);
+      position: sticky;
+      top: 0;
+      background: var(--cream);
+      z-index: 100;
+    }
+    .section-tab {
+      padding: 14px 40px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--mid);
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+    }
+    .section-tab.active { color: var(--black); border-bottom-color: var(--accent); }
+    .section-tab:hover:not(.active) { color: var(--black); }
+
+    /* ── SECTION VISIBILITY ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── FILTERS ── */
+    .filter-section {
+      padding: 36px 32px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .day-btn, .time-btn, .type-btn {
+      padding: 7px 16px;
+      border: 1px solid #d8d4ce;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--mid);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .day-btn:hover, .day-btn.active { background: var(--black); border-color: var(--black); color: var(--white); }
+    .time-btn:hover, .time-btn.active { background: var(--night); border-color: var(--night); color: var(--white); }
+    .type-btn:hover, .type-btn.active { background: var(--black); border-color: var(--black); color: var(--white); }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+      padding: 40px 32px 64px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.08); }
+    .card.hidden { display: none; }
+
+    .card-img-wrap {
+      position: relative;
+      overflow: hidden;
+      height: 280px;
+    }
+    .card-img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.5s ease;
+    }
+    .card:hover .card-img { transform: scale(1.03); }
+    .card-img-fallback {
+      width: 100%; height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fraunces', serif;
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--white);
+      letter-spacing: -2px;
+    }
+
+    /* badges */
+    .time-badge, .price-badge {
+      position: absolute;
+      bottom: 14px; left: 14px;
+      padding: 6px 12px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .time-badge.early { background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); color: var(--black); }
+    .time-badge.late  { background: rgba(30,26,46,0.92);  backdrop-filter: blur(8px); color: var(--night-accent); }
+    .price-badge { background: rgba(200,169,110,0.95); backdrop-filter: blur(8px); color: var(--white); }
+
+    .type-pill-badge {
+      position: absolute;
+      top: 14px; right: 14px;
+      padding: 4px 10px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 500;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      color: var(--black);
+    }
+    .type-pill-badge.dinner-pill { background: rgba(30,26,46,0.88); color: var(--night-accent); }
+
+    /* ── CARD BODY ── */
+    .card-body { padding: 26px 28px 28px; }
+
+    .card-neighborhood {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .card-name {
+      font-family: 'Fraunces', serif;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .card-address {
+      font-size: 12px;
+      color: var(--mid);
+      margin-bottom: 20px;
+      font-weight: 300;
+    }
+
+    .deals-block { margin-bottom: 18px; }
+    .deals-block + .deals-block { border-top: 1px solid var(--pale); padding-top: 16px; margin-top: 4px; }
+    .deals-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .deals-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--mid); font-weight: 500; }
+    .deals-time-tag {
+      font-size: 10px; letter-spacing: 1px;
+      padding: 2px 7px; border-radius: 20px; font-weight: 500;
+    }
+    .deals-time-tag.early  { background: #f0ede8; color: #8a7a60; }
+    .deals-time-tag.late   { background: #1e1a2e; color: #9b8dc0; }
+    .deals-time-tag.brunch { background: #f0ede8; color: #8a7a60; }
+    .deals-time-tag.din    { background: #1e1a2e; color: #9b8dc0; }
+
+    .deals-list { list-style: none; }
+    .deals-list li {
+      font-size: 14px; color: #3a3835;
+      padding: 4px 0; line-height: 1.45;
+      display: flex; gap: 10px; font-weight: 300;
+    }
+    .deals-list li::before { content: "–"; color: var(--accent); flex-shrink: 0; }
+    .deals-block.late-night .deals-list li::before { color: var(--night-accent); }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--pale);
+      padding-top: 16px; margin-top: 18px;
+    }
+    .map-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; color: var(--black);
+      font-size: 11px; letter-spacing: 1.5px;
+      text-transform: uppercase; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .map-link:hover { color: var(--accent); }
+    .map-link svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+    .days-open { font-size: 11px; color: var(--mid); font-weight: 300; }
+
+    /* ── SUGGESTIONS ── */
+    .suggestions { max-width: 1400px; margin: 0 auto; padding: 0 32px 72px; }
+    .suggestions-heading {
+      font-family: 'Fraunces', serif;
+      font-size: 13px; font-weight: 300; font-style: italic;
+      color: var(--mid); letter-spacing: 0.3px;
+      margin-bottom: 16px; padding-top: 8px;
+      border-top: 1px solid var(--pale);
+    }
+    .suggestion-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      background: var(--white); border: 1px solid var(--pale);
+      padding: 12px 18px; font-size: 13px;
+      color: var(--black); font-weight: 300; line-height: 1.4;
+    }
+    .pill strong { font-weight: 500; display: block; margin-bottom: 2px; }
+    .pill .pill-time { font-size: 11px; letter-spacing: 1px; color: var(--mid); text-transform: uppercase; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 28px 40px 48px;
+      font-size: 11px; color: #b0aa9f;
+      letter-spacing: 0.5px; font-weight: 300;
+      border-top: 1px solid var(--pale);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      display: none; text-align: center;
+      padding: 80px 32px;
+      font-family: 'Fraunces', serif;
+      font-size: 22px; font-weight: 300; font-style: italic;
+      color: var(--mid); grid-column: 1 / -1;
+    }
+
+    /* ── TIME-FILTER: hide irrelevant deal blocks ── */
+    body.filter-early .deals-block.late-night { display: none; }
+    body.filter-late  .deals-block:not(.late-night) { display: none; }
+
+    @media (max-width: 600px) {
+      header { padding: 48px 24px 36px; }
+      .grid { padding: 32px 16px 48px; gap: 16px; grid-template-columns: 1fr; }
+      .filter-section { padding: 28px 16px 0; }
+      .suggestions { padding: 0 16px 56px; }
+      .section-tab { padding: 12px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Sydney &amp; Surrounds</p>
+  <h1>Best <em>Deals</em><br>in Sydney</h1>
+  <p class="subtitle">Happy hours, bottomless brunches &amp; late-night specials.</p>
+</header>
+
+<div class="section-tabs">
+  <button class="section-tab active" data-section="happy-hour">Happy Hour</button>
+  <button class="section-tab" data-section="bottomless">Bottomless</button>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     HAPPY HOUR SECTION
+     ══════════════════════════════════════════════════════ -->
+<div class="section active" id="happy-hour">
+
+  <div class="filter-section">
+    <div class="filter-row" role="group" aria-label="Filter by day">
+      <button class="day-btn active" data-day="all">All days</button>
+      <button class="day-btn" data-day="mon">Mon</button>
+      <button class="day-btn" data-day="tue">Tue</button>
+      <button class="day-btn" data-day="wed">Wed</button>
+      <button class="day-btn" data-day="thu">Thu</button>
+      <button class="day-btn" data-day="fri">Fri</button>
+      <button class="day-btn" data-day="sat">Sat</button>
+      <button class="day-btn" data-day="sun">Sun</button>
+    </div>
+    <div class="filter-row" role="group" aria-label="Filter by time">
+      <button class="time-btn active" data-time="all">All hours</button>
+      <button class="time-btn" data-time="early">Early (before 8pm)</button>
+      <button class="time-btn" data-time="late">Late night (8pm+)</button>
+    </div>
+  </div>
+
+  <div class="grid" id="hh-grid">
+
+    <!-- 24 YORK -->
+    <div class="card" data-days="mon tue wed thu fri sat sun" data-times="early">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://cdn.broadsheet.com.au/cache/14/37/1437011420269dc452f264e19ae90837.webp" alt="24 York" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#2c2520,#4a3d35);">24</div>
+        <div class="time-badge early">3:30 – 5:30 pm</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">York Street · Hunter St Hospitality</div>
+        <h2 class="card-name">24 York</h2>
+        <p class="card-address">24 York Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Happy Hour</span>
+            <span class="deals-time-tag early">3:30 – 5:30pm · 7 days</span>
+          </div>
+          <ul class="deals-list">
+            <li>$7 wines, beers &amp; spirits</li>
+            <li>$7 cocktails — Margarita, Negroni, Aperol Spritz, Espresso Martini</li>
+            <li>$12 Martini &amp; Old Fashioned · $10 Guinness</li>
+            <li>$5 golden frites</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=24+York+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">7 days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAZZ ROOM -->
+    <div class="card" data-days="mon tue wed thu fri sat sun" data-times="early late">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://cdn.broadsheet.com.au/images/2026/04/14/Razz%20Room_Yusuke_Oba_April_2026_37-bb4dbfbeeb.webp" alt="Razz Room" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a1228,#3d2a52);">Razz</div>
+        <div class="time-badge early">4 – 6pm · Velvet Hour</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">York Street · Odd Culture</div>
+        <h2 class="card-name">Razz Room</h2>
+        <p class="card-address">18–20 York Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Velvet Hour</span>
+            <span class="deals-time-tag early">4 – 6pm · 7 days</span>
+          </div>
+          <ul class="deals-list">
+            <li>$13 daiquiris — Classic, Dirty &amp; Strawberry</li>
+            <li>$7 beers — Reschs, Carlton Dry, Heaps Normal XPA</li>
+            <li>$10 wines — Prosecco, Riesling, Shiraz</li>
+            <li>$8 French Onion Dip · $10 Dippy Egg &amp; Caviar</li>
+          </ul>
+        </div>
+        <div class="deals-block late-night">
+          <div class="deals-heading">
+            <span class="deals-label">Late Night</span>
+            <span class="deals-time-tag late">Midnight – close</span>
+          </div>
+          <ul class="deals-list">
+            <li>$13 daiquiris midnight until close</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=18+York+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">7 days · til 4am</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE CHARLES -->
+    <div class="card" data-days="mon tue wed thu fri sat" data-times="early late">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://cdn.concreteplayground.com/content/uploads/2022/12/ETYMON_TheCharles_StevenWoodburn_45.jpg" alt="The Charles" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1c1a16,#3a3020);">TC</div>
+        <div class="time-badge early">4 – 7pm · The Charles Hours</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">King Street · Etymon Projects</div>
+        <h2 class="card-name">The Charles</h2>
+        <p class="card-address">66 King Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">The Charles Hours</span>
+            <span class="deals-time-tag early">4 – 7pm · Mon–Sat</span>
+          </div>
+          <ul class="deals-list">
+            <li>$2 freshly shucked oysters · $7 beers</li>
+            <li>Wines from $12 · Cocktails from $13 · Bar snacks from $7</li>
+          </ul>
+        </div>
+        <div class="deals-block late-night">
+          <div class="deals-heading">
+            <span class="deals-label">Supper Club</span>
+            <span class="deals-time-tag late">9pm onwards · Mon–Sat</span>
+          </div>
+          <ul class="deals-list">
+            <li>$2 oysters &amp; $13 mini Martini, Espresso Martini or Negroni</li>
+            <li>$15 aged wagyu cheeseburger</li>
+            <li>$8 saucisson sec · $8 skin-on fries · $12 cheese &amp; crackers</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=66+King+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Mon – Sat</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCO PANTERA -->
+    <div class="card" data-days="mon tue wed thu fri sat" data-times="early">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://media.timeout.com/images/106174716/image.jpg" alt="Disco Pantera" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#12100f,#2a1f35);">DP</div>
+        <div class="time-badge early">4 – 6pm</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Quay Quarter Laneways</div>
+        <h2 class="card-name">Disco Pantera</h2>
+        <p class="card-address">11 Young Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Happy Hour</span>
+            <span class="deals-time-tag early">4 – 6pm · Mon–Sat</span>
+          </div>
+          <ul class="deals-list">
+            <li>$9 lager · $10 white &amp; red wine</li>
+            <li>$13 Negroni, Martini or Tommy's Margarita</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=11+Young+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Mon – Sat · til 2am</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAR HERBS -->
+    <div class="card" data-days="wed thu fri sat sun" data-times="early">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://images.squarespace-cdn.com/content/v1/64509ef043e5407e4fd5eba9/f5227a4c-d651-4062-95e6-42663defcd97/MUCHO-Website-HERBS-Landscape-6.jpg" alt="Bar Herbs" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#0f1a10,#1c3020);">BH</div>
+        <div class="time-badge early">4 – 6pm</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Clarence Street · Mucho Group</div>
+        <h2 class="card-name">Bar Herbs</h2>
+        <p class="card-address">213 Clarence Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Happy Hour</span>
+            <span class="deals-time-tag early">4 – 6pm · Wed–Sun</span>
+          </div>
+          <ul class="deals-list">
+            <li>$13 Herbs Martinis (their signature)</li>
+            <li>$7 Angel Oro Lagers · Free popcorn always on</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=213+Clarence+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Wed – Sun · til 2am</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARLOUR -->
+    <div class="card" data-days="mon tue wed thu fri sat sun" data-times="early">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://media.timeout.com/images/106039689/image.jpg" alt="Parlour" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a1510,#352a1a);">P</div>
+        <div class="time-badge early">4 – 6pm · Afternoon Aperitif</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Market Street · QT Sydney</div>
+        <h2 class="card-name">Parlour</h2>
+        <p class="card-address">49 Market Street (QT Sydney), Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Afternoon Aperitif</span>
+            <span class="deals-time-tag early">4 – 6pm · 7 days</span>
+          </div>
+          <ul class="deals-list">
+            <li>$10 mini classic Martinis · $2 freshly shucked oysters</li>
+            <li>$8 Four Pillars G&amp;T · $10–11 wine &amp; beer</li>
+            <li>$9 petit snacks — anchovy toast, escargot skewer, Gilda</li>
+          </ul>
+        </div>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Also worth knowing</span>
+            <span class="deals-time-tag early">5 – 9pm · Mon–Tue</span>
+          </div>
+          <ul class="deals-list">
+            <li>Steak frites $40 (Mon &amp; Tue) · $35 burger + fries + martini trio</li>
+            <li>DJ sets Thu &amp; Fri during aperitif hours</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=49+Market+Street+Sydney+QT+Hotel" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">7 days · Fri–Sat til 2am</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARCHES ON MARKET -->
+    <div class="card" data-days="mon tue wed thu fri sat sun" data-times="early">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://archesonmarket.com.au/wp-content/uploads/2025/07/SWISSOTEL_Arches_StevenWoodburn_3.jpg" alt="Arches on Market" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#100e0c,#2a2015);">AoM</div>
+        <div class="time-badge early">5:30 – 6:30pm · Arches Hour</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Market Street · Swissôtel, Level 8</div>
+        <h2 class="card-name">Arches on Market</h2>
+        <p class="card-address">68 Market Street (Swissôtel), Level 8</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Arches Hour</span>
+            <span class="deals-time-tag early">5:30 – 6:30pm · 7 days</span>
+          </div>
+          <ul class="deals-list">
+            <li>$15 seasonal cocktails</li>
+            <li>Sat &amp; Sun add-on: $12 wines · $8 beers</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=68+Market+Street+Sydney+Swissotel" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">7 days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAKURA HOUSE -->
+    <div class="card" data-days="mon tue wed thu fri sat" data-times="late">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://images.squarespace-cdn.com/content/v1/68cfb1de0a9afe05a6fbe843/5166b3a7-63d4-489f-ba99-c3d8279747a2/Screenshot+2025-09-22+at+10.47.43%E2%80%AFam.png" alt="Sakura House" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a0a10,#3d1a28);">桜</div>
+        <div class="time-badge late">Midnight Hour · 12 – 1am</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Elizabeth Street · The Waratah team</div>
+        <h2 class="card-name">Sakura House</h2>
+        <p class="card-address">82–88 Elizabeth Street, Sydney CBD (basement)</p>
+        <div class="deals-block late-night">
+          <div class="deals-heading">
+            <span class="deals-label">Midnight Hour</span>
+            <span class="deals-time-tag late">12 – 1am · Mon–Sat</span>
+          </div>
+          <ul class="deals-list">
+            <li>$12 Sakura Sours, sake &amp; chicken karaage</li>
+          </ul>
+        </div>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Monday special</span>
+            <span class="deals-time-tag early">All night · Mon only</span>
+          </div>
+          <ul class="deals-list">
+            <li>$1 chicken gyoza (crispy fried garlic, piping hot)</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=82+Elizabeth+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Mon – Sat · 5pm–2am</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOUILLON L'ENTRECÔTE -->
+    <div class="card" data-days="mon tue wed thu fri sat" data-times="early">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://cdn.concreteplayground.com/content/uploads/2023/03/Bouillon-LEntrecote-Sydney-Downstairs-dining-room.jpeg" alt="Bouillon L'Entrecôte" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a160e,#352b1a);">BL</div>
+        <div class="time-badge early">3 – 5pm · Happy Hour</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Circular Quay · Quay Quarter Lanes</div>
+        <h2 class="card-name">Bouillon L'Entrecôte</h2>
+        <p class="card-address">6 Loftus Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Happy Hour</span>
+            <span class="deals-time-tag early">3 – 5pm · Mon–Sat</span>
+          </div>
+          <ul class="deals-list">
+            <li>$8 G&amp;Ts · $9 wines &amp; beers</li>
+            <li>$12 French Martinis, Aperol Spritzes &amp; Negronis</li>
+            <li>$6 baguettes · $8 salami · $15 jamón &amp; cheese plates</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=6+Loftus+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Mon – Sat</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="empty-state" id="hhEmptyState">Nothing on for that filter — try another day or time.</p>
+
+  </div><!-- /hh-grid -->
+
+  <div class="suggestions">
+    <p class="suggestions-heading">Also worth knowing about in the CBD —</p>
+    <div class="suggestion-pills">
+      <div class="pill">
+        <strong>Employees Only</strong>
+        <span>9A Barrack Street · Speakeasy steakhouse<br>Happy hour Tue–Fri 5–7pm · $4 oysters, $8 house spirits, $12 spritzes<br>+ $129 Tomahawk Steak (normally $235) Tue–Thu from 6pm</span>
+        <span class="pill-time" style="display:block;margin-top:6px;">
+          <a href="https://www.google.com/maps/search/?api=1&query=9A+Barrack+Street+Sydney" target="_blank" rel="noopener" style="color:var(--mid);text-decoration:none;">↗ Map</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /happy-hour -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     BOTTOMLESS SECTION
+     ══════════════════════════════════════════════════════ -->
+<div class="section" id="bottomless">
+
+  <div class="filter-section">
+    <div class="filter-row" role="group" aria-label="Filter by type">
+      <button class="type-btn active" data-type="all">All</button>
+      <button class="type-btn" data-type="brunch">Brunch</button>
+      <button class="type-btn" data-type="dinner">Dinner</button>
+    </div>
+  </div>
+
+  <div class="grid" id="bl-grid">
+
+    <!-- BAR NINA -->
+    <div class="card" data-type="both">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://images.squarespace-cdn.com/content/v1/69d88c34c1935e60b4e86f79/3b89638a-cc2f-4968-a759-02ea6146640c/Bar+Nina_APR26_Credit+Jorge+Santos-45.webp" alt="Bar Nina" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#2a1510,#6b2a1a);">BN</div>
+        <div class="price-badge">From $59 pp · 105 min</div>
+        <div class="type-pill-badge">Brunch &amp; Dinner</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Darlinghurst · 7 days</div>
+        <h2 class="card-name">Bar Nina</h2>
+        <p class="card-address">85A Stanley Street, Darlinghurst</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Brunch</span>
+            <span class="deals-time-tag brunch">$59 pp · 9–11am · 7 days</span>
+          </div>
+          <ul class="deals-list">
+            <li>Shared pastries, fruit + choice of avo toast, smoked salmon crumpet or French toast</li>
+            <li>Bottomless mimosas, espresso martinis, prosecco, rosé, wines &amp; tap beer</li>
+            <li>+$10pp: unlimited margaritas or Bloody Mary</li>
+          </ul>
+        </div>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Lunch &amp; Dinner</span>
+            <span class="deals-time-tag din">$89 pp · 12pm–8pm · 7 days</span>
+          </div>
+          <ul class="deals-list">
+            <li>Mediterranean share plates + house-made pasta (focaccia, stracciatella, mafaldine, tiramisu)</li>
+            <li>Bottomless prosecco, rosé, pinot grigio/noir, Philter XPA &amp; lager</li>
+            <li>+$10pp: unlimited Margaritas, Aperol, Hugo Spritz &amp; Bliss on the Beach</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=85A+Stanley+Street+Darlinghurst+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">7 days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALEGRE -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <div class="card-img-fallback" style="display:flex;background:linear-gradient(135deg,#0d2a20,#1a5c3a);">A</div>
+        <div class="price-badge">$99 pp · 90 min</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">King St Wharf · Darling Harbour</div>
+        <h2 class="card-name">Alegre</h2>
+        <p class="card-address">21 Lime Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Lunch</span>
+            <span class="deals-time-tag brunch">12pm · Tue–Sun</span>
+          </div>
+          <ul class="deals-list">
+            <li>6-dish Mexican share menu</li>
+            <li>Bottomless Hibiscus Sangria, Aperol Spritz, Sparkling, Sauv Blanc, Shiraz, Rosé &amp; Corona</li>
+            <li>+$20pp: seasonal daiquiris &amp; classic margaritas</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=21+Lime+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Tue – Sun</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUZO -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <div class="card-img-fallback" style="display:flex;background:linear-gradient(135deg,#0a1a3a,#1a3a70);">Οζο</div>
+        <div class="price-badge">$99 pp · 2 hrs</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Darlinghurst · Mediterranean</div>
+        <h2 class="card-name">Ouzo</h2>
+        <p class="card-address">Darlinghurst, Sydney</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Brunch</span>
+            <span class="deals-time-tag brunch">11am · 1:15pm · 3:30pm · Sat–Sun</span>
+          </div>
+          <ul class="deals-list">
+            <li>8-dish Mediterranean set menu: pita, hummus, labneh, slow-cooked lamb shoulder</li>
+            <li>Bottomless Palomas, Espresso Martinis, Limoncello &amp; Aperol Spritz, beer, wine, bubbles &amp; rosé</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Ouzo+Bar+Dining+Darlinghurst+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Sat – Sun</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHO CHO SAN -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <div class="card-img-fallback" style="display:flex;background:linear-gradient(135deg,#1a1020,#3a2050);">CCS</div>
+        <div class="price-badge">$99 pp · 12–3pm</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Potts Point · Modern Japanese</div>
+        <h2 class="card-name">Cho Cho San</h2>
+        <p class="card-address">73 Macleay Street, Potts Point</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Cho Bottomless</span>
+            <span class="deals-time-tag brunch">12–3pm · Saturdays</span>
+          </div>
+          <ul class="deals-list">
+            <li>Japanese share menu with free-flowing drinks</li>
+            <li>DJs all afternoon · birthday guest dines free for groups of 6+</li>
+            <li>+$21pp cocktail package upgrade</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=73+Macleay+Street+Potts+Point+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Saturdays</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOMMY'S -->
+    <div class="card" data-type="both">
+      <div class="card-img-wrap">
+        <div class="card-img-fallback" style="display:flex;background:linear-gradient(135deg,#2a1205,#7a3010);">T</div>
+        <div class="price-badge">From $65 pp</div>
+        <div class="type-pill-badge">Brunch &amp; Dinner</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Darlinghurst · Mexican</div>
+        <h2 class="card-name">Tommy's</h2>
+        <p class="card-address">263 Victoria Street, Darlinghurst</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Brunch</span>
+            <span class="deals-time-tag brunch">$100 pp · Sat &amp; Sun</span>
+          </div>
+          <ul class="deals-list">
+            <li>7-dish Mexican set menu</li>
+            <li>Bottomless spicy &amp; classic margaritas, beer, wine, rosé &amp; bubbles</li>
+          </ul>
+        </div>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Thursday Dinner</span>
+            <span class="deals-time-tag din">$65 pp · Thu evenings</span>
+          </div>
+          <ul class="deals-list">
+            <li>90 min bottomless Angus sirloin — birria sauce, guac &amp; chips</li>
+            <li>$15 cocktails all night</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=263+Victoria+Street+Darlinghurst+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Sat–Sun brunch · Thu dinner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KID KYOTO -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://images.squarespace-cdn.com/content/v1/6544560ce4b6c344b19329e2/37218b0f-5a77-412f-8bfe-fe235237a437/%5Bimage%5D+-+3836642.jpg" alt="Kid Kyoto" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#0a0a0a,#2a1a00);">KK</div>
+        <div class="price-badge">$85 pp · 90 min</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Sydney CBD · Japanese</div>
+        <h2 class="card-name">Kid Kyoto</h2>
+        <p class="card-address">17–19 Bridge Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Saturday</span>
+            <span class="deals-time-tag brunch">12–2:30pm · Saturdays</span>
+          </div>
+          <ul class="deals-list">
+            <li>6-course Japanese share menu (tataki, corn ribs, teriyaki chicken, fried rice)</li>
+            <li>90 min bottomless sake spritz (rotating varieties)</li>
+            <li>+$10pp: Sapporo, house white/red/rosé</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=17+Bridge+Street+Sydney+NSW" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Saturdays</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DARLING PAVILION -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <div class="card-img-fallback" style="display:flex;background:linear-gradient(135deg,#0a1e30,#1a3a5c);">DP</div>
+        <div class="price-badge">$89 pp · 2 hrs</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Darling Quarter · Darling Harbour</div>
+        <h2 class="card-name">Darling Pavilion</h2>
+        <p class="card-address">Harbour Street, Darling Quarter</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Darling Disco Brunch</span>
+            <span class="deals-time-tag brunch">12–3pm · Sat &amp; Sun</span>
+          </div>
+          <ul class="deals-list">
+            <li>Mediterranean-inspired share menu</li>
+            <li>Altos Margarita on arrival, then bottomless sparkling &amp; beer</li>
+            <li>Sat 1–3pm: live singers performing soul &amp; crowd favourites</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Darling+Pavilion+Darling+Quarter+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Sat – Sun</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOKU -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://www.mokusydney.com/uploads/b/ffb5aac0-58d3-11eb-bea2-59b6dea09341/20230420MOKUxKWPhotographyxPH-1025.jpg" alt="Moku" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a0e06,#4a2a10);">木</div>
+        <div class="price-badge">$95 pp · 90 min</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Darlinghurst · Japanese</div>
+        <h2 class="card-name">Moku</h2>
+        <p class="card-address">Crown Street, Darlinghurst</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Highball Brunch</span>
+            <span class="deals-time-tag brunch">Saturdays</span>
+          </div>
+          <ul class="deals-list">
+            <li>Chef-selected Japanese bites: torched edamame, chicken &amp; leek skewers, chilli miso cauli</li>
+            <li>6 flavours of bottomless highball — yuzu, shiso ume, melon keki &amp; more</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Moku+Crown+Street+Darlinghurst+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Saturdays</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NU'U BY NATIVO -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://images.squarespace-cdn.com/content/v1/64a6b6ff83ee01270edf9561/7f62552d-7dd0-426d-b633-9b208b32bb0a/2025-03-07-Nu%27u-42.jpg" alt="Nu'U" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a0a00,#5c2000);">NU</div>
+        <div class="price-badge">$90 pp · 1.5 hrs</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Glebe · Oaxacan Mexican</div>
+        <h2 class="card-name">Nu'U by Nativo</h2>
+        <p class="card-address">29 Glebe Point Road, Glebe</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Brunch</span>
+            <span class="deals-time-tag brunch">12–3pm · Fri &amp; Sat</span>
+          </div>
+          <ul class="deals-list">
+            <li>5-course Oaxacan share menu: guacamole, taco of the week, carne asada, papas &amp; hongos, Oaxacan flan</li>
+            <li>Bottomless seasonal margaritas, Oaxaca Spritz, Mexican beer, rosé &amp; hibiscus lemonade</li>
+            <li>Also available: $65 non-bottomless Oaxacan Brunch + 2 margaritas</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=29+Glebe+Point+Road+Glebe+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Fri – Sat</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANA -->
+    <div class="card" data-type="brunch">
+      <div class="card-img-wrap">
+        <img class="card-img" src="https://eatdrinkplay.com/wp-content/uploads/2026/03/Ana_Yusuke_Oba_Mar_2026_1.jpg" alt="ANA" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback" style="background:linear-gradient(135deg,#1a0506,#5c1010);">ANA</div>
+        <div class="price-badge">$99 pp · 1.5 hrs</div>
+        <div class="type-pill-badge">Brunch</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">Double Bay · South American · Lebanese</div>
+        <h2 class="card-name">ANA</h2>
+        <p class="card-address">2/53 Cross Street, Double Bay</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">ANA Bottomless Social</span>
+            <span class="deals-time-tag brunch">Saturdays</span>
+          </div>
+          <ul class="deals-list">
+            <li>Shared starters: ANA hummus (smoked paprika), BBQ corn (chipotle crema, queso fresco, sumac)</li>
+            <li>Tacos &amp; quesadillas: beef, chicken, veggie + shoestring fries — all grass-fed &amp; organic</li>
+            <li>Bottomless margaritas, beers &amp; house wine</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=53+Cross+Street+Double+Bay+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Saturdays</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESQ -->
+    <div class="card" data-type="dinner">
+      <div class="card-img-wrap">
+        <div class="card-img-fallback" style="display:flex;background:linear-gradient(135deg,#141008,#3a2a10);">ESQ</div>
+        <div class="price-badge">$95 pp</div>
+        <div class="type-pill-badge dinner-pill">Dinner</div>
+      </div>
+      <div class="card-body">
+        <div class="card-neighborhood">QVB · CBD · Trippas White Group</div>
+        <h2 class="card-name">ESQ</h2>
+        <p class="card-address">QVB, Queen Street, Sydney CBD</p>
+        <div class="deals-block">
+          <div class="deals-heading">
+            <span class="deals-label">Bottomless Dinner</span>
+            <span class="deals-time-tag din">Mon–Sat evenings · min 2 guests</span>
+          </div>
+          <ul class="deals-list">
+            <li>Shared feast: kingfish &amp; ocean trout crudo, kangaroo skewer, hanger steak, skin-on fries</li>
+            <li>Bottomless cocktails: The Emerald (Buffalo Trace, river mint, wattleseed bitters) &amp; Hugo Spritz</li>
+            <li>+$10pp: Handpicked wines (Pinot Noir, Chardonnay, Prosecco) &amp; Asahi lager</li>
+            <li>Book at least 24 hrs in advance</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=ESQ+Bar+Dining+QVB+Sydney" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Maps
+          </a>
+          <span class="days-open">Mon – Sat</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="empty-state" id="blEmptyState">Nothing for that filter.</p>
+
+  </div><!-- /bl-grid -->
+
+</div><!-- /bottomless -->
+
+
+<footer>
+  Always verify deals directly with the venue — hours &amp; prices can change. &nbsp;·&nbsp; Last updated June 2026.
+</footer>
+
+<script>
+  /* ── SECTION TABS ── */
+  const sectionTabs = document.querySelectorAll('.section-tab');
+  const sections    = document.querySelectorAll('.section');
+
+  sectionTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      sectionTabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.section).classList.add('active');
+    });
+  });
+
+  /* ── HAPPY HOUR FILTER ── */
+  const dayBtns  = document.querySelectorAll('.day-btn');
+  const timeBtns = document.querySelectorAll('.time-btn');
+  const hhCards  = document.querySelectorAll('#hh-grid .card[data-days]');
+  const hhEmpty  = document.getElementById('hhEmptyState');
+
+  let activeDay  = 'all';
+  let activeTime = 'all';
+
+  function filterHH() {
+    let visible = 0;
+    hhCards.forEach(card => {
+      const dayOk  = activeDay  === 'all' || card.dataset.days.split(' ').includes(activeDay);
+      const timeOk = activeTime === 'all' || card.dataset.times.split(' ').includes(activeTime);
+      const show   = dayOk && timeOk;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    hhEmpty.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  dayBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      dayBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDay = btn.dataset.day;
+      filterHH();
+    });
+  });
+
+  timeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      timeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTime = btn.dataset.time;
+      document.body.classList.remove('filter-early', 'filter-late');
+      if (activeTime === 'early') document.body.classList.add('filter-early');
+      if (activeTime === 'late')  document.body.classList.add('filter-late');
+      filterHH();
+    });
+  });
+
+  /* ── BOTTOMLESS FILTER ── */
+  const typeBtns = document.querySelectorAll('.type-btn');
+  const blCards  = document.querySelectorAll('#bl-grid .card[data-type]');
+  const blEmpty  = document.getElementById('blEmptyState');
+
+  let activeType = 'all';
+
+  function filterBL() {
+    let visible = 0;
+    blCards.forEach(card => {
+      const t     = card.dataset.type;
+      const typeOk = activeType === 'all' || t === activeType || t === 'both';
+      card.classList.toggle('hidden', !typeOk);
+      if (typeOk) visible++;
+    });
+    blEmpty.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  typeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      typeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeType = btn.dataset.type;
+      filterBL();
+    });
+  });
+
+  /* ── HIGHLIGHT TODAY ── */
+  const todayKey = ['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
+  const todayBtn = document.querySelector(`[data-day="${todayKey}"]`);
+  if (todayBtn) {
+    setTimeout(() => {
+      todayBtn.style.outline = '2px solid #c8a96e';
+      todayBtn.style.outlineOffset = '2px';
+    }, 700);
+  }
+</script>
+
+</body>
+</html>
